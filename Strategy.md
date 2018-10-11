@@ -12,11 +12,9 @@ The following strategy depends on a breadth-first, iterative approach. I say "br
 
 1. **Port this function as verbatim as possible** (this will be `unsafe`, of course); using `#[no_mangle]`. Rust's Foreign Function Interface (FFI) will allow the C code to call this newly ported function. If this function has dependencies which have not been ported, `extern` them in the appropriate corresponding Rust module (or do it in the same module you're using, so long as that dependency is not used by anyone else).
 
-1. **Remove this function from the C code base.** Update any part of the C code base where this function is included to be `extern` as it is defined in our Rust code base now (check header files, etc).
+1. **Remove this function from the C code base.** Update any part of the C code base where this function is included to be `extern` as it is defined in our Rust code base now (check header files, etc). If that was the last function within the module, remove its C source file and delete the referenced compilation unit from the build system (Makefile).
 
 1. **Test the operating system as rigorously as possible.** With a clean rebuild, the operating system should boot and successfully run through the `usertests` program in xv6.
-
-1. **If that was the last function within the module, remove its C source file and delete the referenced compilation unit from the build system (Makefile).**
 
 1. **Repeat the previous steps until all of the C code has been ported to *unsafe Rust*.**
 
@@ -28,12 +26,16 @@ This phase is just as breadth-first and iterative as the first phase.
 
 1. **Select a module**. This will be easier if it's self-sufficient (i.e., no dependencies).
 
-1. **Refactor the module such that the functions are no longer labelled unsafe, and their interior unsafe blocks are as small as possible.** 
+1. **Refactor a function such that it is no longer labelled `unsafe` and its interior `unsafe` blocks are as small as possible.** 
+
+1. **Test the operating system as rigorously as possible.** With a clean rebuild, the operating system should boot and successfully run through the `usertests` program in xv6.
 
 1. **Repeat the previous steps until as much of the code base's `unsafe` blocks have been shrunk as far as they can.**
 
 ## Phase 3
 
 Armed with as many safe abstractions as we were able to suss out, begin ruthlessly criticizing the code base and shaping it to use Rust idioms. This might help reduce the `unsafe` code further, too.
+
+As always, one function at a time while also **rigorously testing the operating system** and ensuring `usertests` pass.
 
 We are not making drastic changes to how xv6 behaves, as it is supposed to be a faithful port (i.e., not writing a new scheduler).
